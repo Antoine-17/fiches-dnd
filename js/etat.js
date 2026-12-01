@@ -58,6 +58,7 @@ const CONDITIONS = [
 const clsKey = () => { const c=String(S.cls||'').trim().toLowerCase(); return CLASS_NAMES.find(k=>k.toLowerCase()===c||k.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')===c.normalize('NFD').replace(/[\u0300-\u036f]/g,''))||null; };
 const CL = () => CLASSES[clsKey()]||null;
 const isDruid = () => clsKey()==='Druide';
+const hasFam = () => isDruid() || S.familiar.active || !!S.familiar.form || S.spells.some(s=>s.name==='appel de familier');
 const isGrung = () => /grung/i.test(S.species||'');
 const hitDie = () => (CL()&&CL().hd)||8;
 const castStat = () => (CL()&&CL().stat)||'SAG';

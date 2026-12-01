@@ -69,15 +69,15 @@ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1.2-3.5 3.6-5 6.5-5s5.3 1
  chev:'<path d="m9 6 6 6-6 6"/>'
 };
 const ic=(n,sz=18,cls='')=>`<svg class="ic ${cls}" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]||''}</svg>`;
-const SECTIONS=[['combat','Combat','sword'],['sorts','Sorts','spark'],['antwan','Antwan','user'],['sac','Sac','bag'],['carnet','Carnet','book']];
-const SUBS={combat:[['main','Combat'],['forme','Forme sauvage'],['familier','Familier']],antwan:[['stats','Caractéristiques'],['traits','Aptitudes & traits'],['niveau','Niveau & XP']],carnet:[['journal','Journal'],['notes','Notes'],['reglages','Réglages']]};
-let sub={combat:'main',antwan:'stats',carnet:'journal'};
-const OLDTAB={stats:['antwan','stats'],traits:['antwan','traits'],wild:['combat','forme'],fam:['combat','familier'],inv:['sac'],journal:['carnet','journal'],notes:['carnet','notes'],opts:['carnet','reglages']};
+const SECTIONS=[['combat','Combat','sword'],['sorts','Sorts','spark'],['perso','Personnage','user'],['sac','Sac','bag'],['carnet','Carnet','book']];
+const SUBS={combat:[['main','Combat'],['forme','Forme sauvage'],['familier','Familier']],perso:[['stats','Caractéristiques'],['traits','Aptitudes & traits'],['niveau','Niveau & XP']],carnet:[['journal','Journal'],['notes','Notes'],['reglages','Réglages']]};
+let sub={combat:'main',perso:'stats',carnet:'journal'};
+const OLDTAB={antwan:['perso'],stats:['perso','stats'],traits:['perso','traits'],wild:['combat','forme'],fam:['combat','familier'],inv:['sac'],journal:['carnet','journal'],notes:['carnet','notes'],opts:['carnet','reglages']};
 function resolveTab(t){ if(OLDTAB[t]){ const [a,b]=OLDTAB[t]; if(b) sub[a]=b; return a; } return SECTIONS.some(x=>x[0]===t)?t:'combat'; }
 function topbar(){
   const xp=+S.xp||0, cur=XPT[S.level], nx=S.level<20?XPT[S.level+1]:cur, pct=S.level>=20?100:Math.max(0,Math.min(100,(xp-cur)/(nx-cur)*100));
   return `<header class="topbar hero">
-    <label title="Changer le portrait" style="flex:none">${portraitOK()?'<img class="pic" src="@@PORTRAIT@@" alt="Portrait d\'Antwan">':`<span class="pic" style="display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-weight:700;font-size:26px;color:var(--leaf)">${esc(String(S.name||'?').slice(0,1).toUpperCase())}</span>`}<input type="file" id="portraitFile" accept="image/*" style="display:none"></label>
+    <label title="Changer le portrait" style="flex:none">${portraitOK()?'<img class="pic" src="@@PORTRAIT@@" alt="Portrait de '+esc(S.name)+'">':`<span class="pic" style="display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-weight:700;font-size:26px;color:var(--leaf)">${esc(String(S.name||'?').slice(0,1).toUpperCase())}</span>`}<input type="file" id="portraitFile" accept="image/*" style="display:none"></label>
     <div class="who">
       <div class="name">${editing?I('name'):`<button class="linkbtn" data-act="charsOpen" style="font:inherit;color:inherit;letter-spacing:inherit" title="Changer de personnage">${esc(S.name)}</button>`}</div>
       <div class="subl">${editing?`${pickSel('data-bind','species',S.species,SPECIES,'Espèce')} <select data-bind="cls">${CLASS_NAMES.concat(clsKey()?[]:[S.cls]).filter(Boolean).map(c=>`<option ${c===S.cls?'selected':''}>${esc(c)}</option>`).join('')}</select> ${I('subclass',{style:'width:150px',ph:'Sous-classe'})} · niv <input data-bind="level" type="number" data-type="num" min="1" max="20" value="${S.level}" style="width:56px">`:`${[esc(S.species),esc(S.cls)+(S.subclass?', '+esc(S.subclass):'')].filter(x=>x&&x!==', ').join(' · ')} · Niveau ${S.level}`}${xpReady()?` <span class="lvchip">${ic('up',13)}Niveau ${S.level+1} dispo</span>`:''}</div>
@@ -96,10 +96,10 @@ function topbar(){
     </div>
   </header>`;
 }
-const secLabel=(k,l)=>k==='antwan'?esc(String(S.name||'Perso').split(/\s+/)[0].slice(0,10)):l;
+const secLabel=(k,l)=>k==='perso'?esc(String(S.name||'Perso').split(/\s+/)[0].slice(0,10)):l;
 function navTop(){ return `<nav class="navtop" aria-label="Sections">${SECTIONS.map(([k,l,i])=>`<button class="${tab===k?'act':''}" data-act="tab" data-arg="${k}">${ic(i,18)}${secLabel(k,l)}</button>`).join('')}</nav>`; }
 function navBot(){ return `<nav class="navbot" aria-label="Sections">${SECTIONS.map(([k,l,i])=>`<button class="${tab===k?'act':''}" data-act="tab" data-arg="${k}"><span class="pillic">${ic(i,20)}</span>${secLabel(k,l)}</button>`).join('')}</nav>`; }
-function subNav(){ let L=SUBS[tab]; if(!L) return ''; if(tab==='combat'&&!isDruid()) L=L.filter(x=>x[0]!=='forme'); return `<div class="subnav" role="tablist">${L.map(([k,l])=>`<button class="${sub[tab]===k?'act':''}" data-act="subSet" data-arg="${k}">${l}</button>`).join('')}</div>`; }
+function subNav(){ let L=SUBS[tab]; if(!L) return ''; if(tab==='combat'){ if(!isDruid()) L=L.filter(x=>x[0]!=='forme'); if(!hasFam()) L=L.filter(x=>x[0]!=='familier'); if(L.length<2) return ''; } return `<div class="subnav" role="tablist">${L.map(([k,l])=>`<button class="${sub[tab]===k?'act':''}" data-act="subSet" data-arg="${k}">${l}</button>`).join('')}</div>`; }
 const blk=(o,h)=>`<div style="order:${o}">${h}</div>`;
 function hpCard(){
   const max=hpMax(), cur=S.hp.current, pct=Math.max(0,Math.min(100,cur/max*100));
@@ -138,7 +138,7 @@ function statusCard(){
       ${S.shape?`<span class="pill shape">${ic('paw',14)}${esc(S.shape)} <button data-act="unshape" aria-label="Reprendre forme">×</button></span>`:''}
       ${S.conditions.map(c=>`<span class="pill cond" title="${esc((CONDITIONS.find(x=>x[0]===c)||[,''])[1])}">${esc(c)} <button data-act="cond" data-arg="${esc(c)}" aria-label="Retirer ${esc(c)}">×</button></span>`).join('')}
     </div>
-    ${S.exhaustion>0?`<div class="warnbox">${S.exhaustion>=6?'Épuisement 6 : Antwan meurt.':`Épuisement ${S.exhaustion} : −${exP()} à tous tes jets de d20 (inclus dans tes bonus) et vitesse −${(1.5*S.exhaustion).toLocaleString('fr-FR')} m (incluse). Un repos long avec bain retire 1 niveau.`}</div>`:''}
+    ${S.exhaustion>0?`<div class="warnbox">${S.exhaustion>=6?`Épuisement 6 : ${esc(S.name)} meurt.`:`Épuisement ${S.exhaustion} : −${exP()} à tous tes jets de d20 (inclus dans tes bonus) et vitesse −${(1.5*S.exhaustion).toLocaleString('fr-FR')} m (incluse). Un repos long avec bain retire 1 niveau.`}</div>`:''}
   </div>`;
 }
 function abilCard(){ return `<div class="card"><h3>Caractéristiques <button class="linkbtn" data-act="tab" data-arg="stats">Compétences ${ic('chev',13)}</button></h3><div class="abil6">${SK.map(k=>`<div><small>${k}</small><b>${fmt(m(k))}</b><em>${S.stats[k]} · JS ${fmt(saveVal(k))}</em></div>`).join('')}</div></div>`; }
@@ -175,7 +175,7 @@ function combatDash(){
   return `<div class="dash">
     <div class="col c1">${blk(1,hpCard())}${blk(2,statTiles())}${blk(3,statusCard())}${blk(30,abilCard())}${blk(31,restCard())}</div>
     <div class="col c2">${blk(4,beastPanel())}${blk(5,roundCard())}${blk(6,attacksCard())}${blk(7,quickSpells())}${isGrung()?blk(20,poisonCard()):''}${blk(21,condCard())}${blk(22,foesCard())}${blk(32,armorCard())}</div>
-    <div class="col c3">${isDruid()?blk(8,wildQuick()):''}${blk(9,resCard())}${blk(23,famMini())}${blk(24,journalMini())}</div>
+    <div class="col c3">${isDruid()?blk(8,wildQuick()):''}${blk(9,resCard())}${hasFam()?blk(23,famMini()):''}${blk(24,journalMini())}</div>
   </div>`;
 }
 function levelSection(){
@@ -249,7 +249,7 @@ function header(){
       ${S.conc?`<span class="pill conc">⚠️ Concentration : ${esc(S.conc)} <button data-act="concRoll" title="Jet de sauvegarde de Constitution contre DD ${S.lastDC}">🎲 JS DD ${S.lastDC}</button> <button data-act="clearConc" title="Terminer">×</button></span>`:''}
       ${S.shape?`<span class="pill shape">🐾 Forme : ${esc(S.shape)} <button data-act="unshape" title="Reprendre forme">×</button></span>`:''}
     </div>
-    ${S.exhaustion>0?`<div class="warnbox">${S.exhaustion>=6?'💀 Épuisement 6 : Antwan meurt.':`Épuisement ${S.exhaustion} : −${exP()} à tous tes jets de d20 (déjà inclus dans tes bonus affichés) et vitesse −${(1.5*S.exhaustion).toLocaleString('fr-FR')} m (incluse). Un repos long avec bain retire 1 niveau.`}</div>`:''}
+    ${S.exhaustion>0?`<div class="warnbox">${S.exhaustion>=6?`💀 Épuisement 6 : ${esc(S.name)} meurt.`:`Épuisement ${S.exhaustion} : −${exP()} à tous tes jets de d20 (déjà inclus dans tes bonus affichés) et vitesse −${(1.5*S.exhaustion).toLocaleString('fr-FR')} m (incluse). Un repos long avec bain retire 1 niveau.`}</div>`:''}
     ${cur<=0?`<div class="death">
       <div><span class="small">Succès</span><div class="pips">${[0,1,2].map(i=>`<button class="pip ${i<S.death.s?'full':''}" data-act="death" data-arg="s:${i}"></button>`).join('')}</div></div>
       <div><span class="small">Échecs</span><div class="pips">${[0,1,2].map(i=>`<button class="pip f ${i<S.death.f?'full f':''}" data-act="death" data-arg="f:${i}"></button>`).join('')}</div></div>
@@ -272,7 +272,7 @@ function recapStats(E){
     if((x=/^−(\d+) PV/.exec(e.m))) dmg+=+x[1];
     if((x=/^\+(\d+) PV$/.exec(e.m))) heal+=+x[1];
     if(/mange une baie/.test(e.m)) heal+=1;
-    if((x=/= \+?(\d+) PV/.exec(e.m))&&/Dé de vie|sur Antwan/.test(e.m)) heal+=+x[1];
+    if((x=/= \+?(\d+) PV/.exec(e.m))&&/Dé de vie|Médecin de guerre sur /.test(e.m)) heal+=+x[1];
     if((x=/^💰 ([+-]?\d+) (\w+)/.exec(e.m))) coins[x[2]]=(coins[x[2]]||0)+(+x[1]);
     if((x=/^(.+?) lancé/.exec(e.m))) spells.push(x[1]);
     if((x=/^🎒 Ajouté à l'inventaire : (.+)$/.exec(e.m))) items.push(x[1]);
@@ -312,9 +312,9 @@ function tJournal(){
 const tabs = () => `<nav class="tabs">${TABS.map(([id,l])=>`<button class="${tab===id?'act':''}" data-act="tab" data-arg="${id}">${l}</button>`).join('')}</nav>`;
 function body(){
   const sb=sub[tab];
-  if(tab==='combat') return subNav()+(sb==='forme'&&isDruid()?tWild():sb==='familier'?tFam():combatDash());
+  if(tab==='combat') return subNav()+(sb==='forme'&&isDruid()?tWild():sb==='familier'&&hasFam()?tFam():combatDash());
   if(tab==='sorts') return tSpells();
-  if(tab==='antwan') return subNav()+(sb==='traits'?tTraits():sb==='niveau'?levelSection():tStats());
+  if(tab==='perso') return subNav()+(sb==='traits'?tTraits():sb==='niveau'?levelSection():tStats());
   if(tab==='sac') return tInv();
   if(tab==='carnet') return subNav()+(sb==='notes'?tNotes():sb==='reglages'?tOpts():tJournal());
   return combatDash();
@@ -551,7 +551,7 @@ function tTraits(){
     ${[['trait','💬 Trait'],['ideal','⭐ Idéal'],['bond','❤️ Lien'],['flaw','⚠️ Défaut']].map(([k,l])=>`<div class="li" style="align-items:flex-start"><b style="min-width:90px">${l}</b><span style="flex:1">${editing?I('personality.'+k,{area:1,rows:2}):esc(P[k])}</span></div>`).join('')}
   </div>
   <div class="card"><h3>📖 Histoire</h3><div style="font-style:italic">${editing?I('personality.backstory',{area:1,rows:6}):`<span class="txt">${esc(P.backstory)}</span>`}</div></div>
-  <div class="card"><h3>👁️ Apparence</h3><img class="appear" src="antwan.jpg" alt="Antwan, grung druide" onerror="this.remove()">${editing?I('personality.appearance',{area:1,rows:3,ph:'Couleurs, taille, signes distinctifs…'}):(P.appearance?`<span class="txt">${esc(P.appearance)}</span>`:'<span class="muted">À compléter (mode Modifier).</span>')}</div>`;
+  <div class="card"><h3>👁️ Apparence</h3>${curId==='antwan'?'<img class="appear" src="antwan.jpg" alt="Antwan, grung druide" onerror="this.remove()">':''}${editing?I('personality.appearance',{area:1,rows:3,ph:'Couleurs, taille, signes distinctifs…'}):(P.appearance?`<span class="txt">${esc(P.appearance)}</span>`:'<span class="muted">À compléter (mode Modifier).</span>')}</div>`;
 }
 
 const berriesLeft = () => (S.berries&&S.berries.exp>Date.now()) ? (+S.berries.n||0) : 0;
@@ -747,7 +747,7 @@ ${STANDALONE?`<div class="small muted" style="margin-top:8px"><b class="ok">Andr
   <div class="card"><h3>Copie de sécurité</h3>
     <div class="row"><button class="btn" data-act="copyJson">📋 Copier la fiche (JSON)</button></div>
     <div class="small muted" style="margin:8px 0 4px">Importer : colle un JSON copié précédemment puis valide.</div>
-    <textarea id="importBox" rows="4" placeholder='{"name":"Antwan", …}'>${esc(importText)}</textarea>
+    <textarea id="importBox" rows="4" placeholder='{"name":"…", …}'>${esc(importText)}</textarea>
     <div class="row" style="margin-top:6px"><button class="btn warn" data-act="importJson" ${readOnly?'disabled':''}>${confirmKey==='import'?'Confirmer le remplacement ?':'Importer et remplacer'}</button></div>
   </div>`;
 }
