@@ -1,6 +1,7 @@
 /* Sauvegarde locale / en ligne */
 "use strict";
 /* ================= SAUVEGARDE ================= */
+/* « antwan » est l'identifiant historique du premier personnage : ses clés de sauvegarde sont gardées telles quelles pour ne pas perdre les données existantes. */
 let curId='antwan', roster=[], rosterRef=null, dbNS=null, unsubSheet=null, unsubPortrait=null;
 try{ curId=localStorage.getItem('cur-char')||'antwan'; roster=JSON.parse(localStorage.getItem('roster')||'[]'); }catch(e){}
 const sheetKey = id => id==='antwan'?'antwan-sheet':'sheet-'+id;
@@ -43,7 +44,7 @@ async function switchChar(id){
   const r=roster.find(x=>x.id===id);
   S=loadLocal(id)||(id==='antwan'?migrate(clone(DEFAULT)):blankChar({name:r?r.name:'…',cls:r?r.cls:'',level:r?r.level:1,stats:{}}));
   try{ portrait=localStorage.getItem(portKey(id))||''; }catch(e){ portrait=''; }
-  undoStack=[]; modal=null; editing=false; confirmKey=null; tab='combat'; sub={combat:'main',antwan:'stats',carnet:'journal'};
+  undoStack=[]; modal=null; editing=false; confirmKey=null; tab='combat'; sub={combat:'main',perso:'stats',carnet:'journal'};
   if(location.hash!=='#combat') location.hash='combat';
   attachChar(); render(); window.scrollTo({top:0}); toast(`Personnage : ${S.name}`);
 }
