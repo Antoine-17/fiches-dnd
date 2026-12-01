@@ -92,7 +92,7 @@ function renderModal(){
       </div>`).join('')}</div>
       <div class="sec"><h4>Nouveau personnage</h4>
         <div class="radio" style="margin-bottom:10px"><button class="btn ${M.mode!=='copy'?'on':''}" data-act="mset" data-arg="mode:blank">Fiche vierge</button><button class="btn ${M.mode==='copy'?'on':''}" data-act="mset" data-arg="mode:copy">Copie d'un personnage</button></div>
-        ${M.mode==='copy'?`<div class="ed"><label>Copier <select data-mbind="from">${list.map(x=>`<option value="${esc(x.id)}" ${M.from===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label>Nom du nouveau <input data-mbind="name" type="text" value="${esc(M.name||'')}" placeholder="ex. Antwan (variante)"></label></div>`
+        ${M.mode==='copy'?`<div class="ed"><label>Copier <select data-mbind="from">${list.map(x=>`<option value="${esc(x.id)}" ${M.from===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label>Nom du nouveau <input data-mbind="name" type="text" value="${esc(M.name||'')}" placeholder="ex. Daelynn"></label></div>`
         :`<div class="ed">
           <label>Nom <input data-mbind="name" type="text" value="${esc(M.name||'')}" placeholder="Nom"></label>
           <label>Espèce ${pickSel('data-mbind','species',M.species,SPECIES,'Choisir')}</label>

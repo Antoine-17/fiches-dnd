@@ -48,10 +48,10 @@ const A = {
     const die=who==='me'?hitDie():(+K.die||8); let r1=r(die), rr=''; if(r1===1){ const r2=r(die); rr=` (1 relancé → ${r2})`; r1=r2; }
     const g=r1+pb(); K.uses--;
     if(who==='me'){ S.hdSpent++; S.hp.current=Math.min(hpMax(),S.hp.current+g); }
-    commit(`💊 Médecin de guerre${who==='me'?' sur Antwan':''} : d${die} 🎲 ${r1}${rr} + ${pb()} = ${g} PV · trousse ${K.uses}/${K.max}`); },
+    commit(`💊 Médecin de guerre${who==='me'?' sur '+S.name:''} : d${die} 🎲 ${r1}${rr} + ${pb()} = ${g} PV · trousse ${K.uses}/${K.max}`); },
   kitRefill(){ S.kit.uses=+S.kit.max||10; commit(`💊 Trousse de soins rechargée (${S.kit.uses}).`); },
   berryEat(who){ const n=berriesLeft(); if(!n) return toast('Plus de baies.'); S.berries.n=n-1;
-    if(who==='me'){ S.hp.current=Math.min(hpMax(),S.hp.current+1); commit(`🫐 Antwan mange une baie : +1 PV (${S.berries.n} restantes)`); }
+    if(who==='me'){ S.hp.current=Math.min(hpMax(),S.hp.current+1); commit(`🫐 ${S.name} mange une baie : +1 PV (${S.berries.n} restantes)`); }
     else commit(`🫐 Baie donnée à un allié (+1 PV) — ${S.berries.n} restantes`); },
   berryCast(){ const i=S.spells.findIndex(s=>s.name==='baies nourricières'); if(i<0) return toast('Ajoute baies nourricières à tes sorts (onglet Sorts).'); A.cast(i); },
   famCast(){ const i=S.spells.findIndex(s=>s.name==='appel de familier'); if(i<0) return toast('Sort appel de familier introuvable.'); A.cast(i); },
@@ -132,7 +132,7 @@ const A = {
   effAdd(){ const n=(document.getElementById('effName').value||'').trim(), l=parseInt(document.getElementById('effRounds').value,10)||10; if(!n) return toast('Donne un nom à l\'effet.'); addEffect(n,l,'misc'); commit(`⏱ ${n} : ${l} round(s).`); },
   effDel(i){ const e=S.combat.effects[+i]; if(!e) return; if(e.kind==='conc'&&S.conc===e.name) S.conc=''; if(e.kind==='poison') S.wp.active=false; S.combat.effects.splice(+i,1); commit(); },
   effMod(a){ const [i,d]=a.split(':'); const e=S.combat.effects[+i]; if(e){ e.left=Math.max(1,e.left+(+d)); commit(); } },
-  unshape(){ S.shape=''; commit('Tu reprends ta forme de grung.'); },
+  unshape(){ S.shape=''; commit(isGrung()?'Tu reprends ta forme de grung.':'Tu reprends ta forme normale.'); },
   death(a){ const [k,i]=a.split(':'); const v=+i+1; S.death[k]=S.death[k]===v?v-1:v; addLog(`Jets contre la mort : ${S.death.s} succès, ${S.death.f} échec(s)`); commit(S.death.f>=3?'💀 Trois échecs…':S.death.s>=3?'Stabilisé !':''); },
   slot(a){ const [l,i]=a.split(':').map(Number); const t=slotsAt()[l-1]; const used=+S.slotsUsed[l]||0; const left=t-used;
     S.slotsUsed[l] = i<left ? used+1 : Math.max(0,used-1); commit(); },
