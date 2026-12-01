@@ -24,7 +24,7 @@ Les personnages sont enregistrés **sur chaque appareil**. Pour passer de l'un �
 
 ## Mettre à jour l'application
 
-Remplace `index.html` dans le dépôt GitHub (Add file → Upload files). Pour forcer la mise à jour hors ligne, change aussi `fiches-dnd-v1` en `fiches-dnd-v2` dans `sw.js`. Tes personnages ne sont pas touchés.
+Le code est réparti en plusieurs fichiers : `index.html`, la feuille de style `css/style.css` et les scripts du dossier `js/` (chargés dans l'ordre indiqué en bas de `index.html`, ils partagent les mêmes variables globales). Remplace les fichiers modifiés dans le dépôt GitHub (Add file → Upload files). Si tu ajoutes un fichier, ajoute-le aussi à la liste `SHELL` de `sw.js`. Pour forcer la mise à jour hors ligne, augmente le numéro de `fiches-dnd-vN` dans `sw.js`. Tes personnages ne sont pas touchés.
 
 ## Bon à savoir
 
